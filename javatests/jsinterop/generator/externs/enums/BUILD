@@ -15,5 +15,4 @@ package(
 jsinterop_generator_test(
     name = "enums",
     srcs = ["enums.js"],
-    expected_output = glob(["*.java.txt"]),
 )

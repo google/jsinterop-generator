@@ -15,5 +15,4 @@ package(
 jsinterop_generator_test(
     name = "bigint",
     srcs = ["bigint.js"],
-    expected_output = glob(["*.java.txt"]),
 )

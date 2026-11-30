@@ -15,5 +15,4 @@ package(
 jsinterop_generator_test(
     name = "nestedclasses",
     srcs = ["nestedclasses.js"],
-    expected_output = glob(["*.java.txt"]),
 )

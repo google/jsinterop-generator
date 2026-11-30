@@ -11,8 +11,5 @@ package(
 jsinterop_generator_test(
     name = "nullabletypes",
     srcs = ["nullabletypes.js"],
-    expected_output = glob([
-        "*.java.txt",
-    ]),
     deps = ["//javatests/jsinterop/generator/externs/natives"],
 )

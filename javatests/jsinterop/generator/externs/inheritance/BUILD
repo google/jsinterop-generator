@@ -15,5 +15,4 @@ package(
 jsinterop_generator_test(
     name = "inheritance",
     srcs = ["inheritance.js"],
-    expected_output = glob(["*.java.txt"]),
 )

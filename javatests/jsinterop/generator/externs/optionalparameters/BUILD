@@ -15,5 +15,4 @@ package(
 jsinterop_generator_test(
     name = "optionalparameters",
     srcs = ["optionalparameters.js"],
-    expected_output = glob(["*.java.txt"]),
 )

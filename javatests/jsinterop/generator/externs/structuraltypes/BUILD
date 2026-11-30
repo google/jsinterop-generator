@@ -15,7 +15,6 @@ package(
 jsinterop_generator_test(
     name = "structuraltypes",
     srcs = ["structuraltypes.js"],
-    expected_output = glob(["*.java.txt"]),
     global_scope_class_name = "Global",
     deps = ["//javatests/jsinterop/generator/externs/natives"],
 )

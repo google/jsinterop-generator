@@ -15,6 +15,5 @@ package(
 jsinterop_generator_test(
     name = "wildcardtypes",
     srcs = ["wildcardtypes.js"],
-    expected_output = glob(["*.java.txt"]),
     wildcard_types_files = ["wildcardtypes.txt"],
 )

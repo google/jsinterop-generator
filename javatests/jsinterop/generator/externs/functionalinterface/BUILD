@@ -14,5 +14,4 @@ package(
 jsinterop_generator_test(
     name = "functionalinterface",
     srcs = ["functionalinterface.js"],
-    expected_output = glob(["*.java.txt"]),
 )

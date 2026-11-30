@@ -2,24 +2,34 @@
 
 Defines an integration test for the JsInteropGenerator
 
+Each call defines two tests:
+- `name`: checks the output without --enable_j2wasm against the `*.java.txt` golden files
+- `name-j2wasm`: checks the output generated with --enable_j2wasm against the `*.java.j2wasm.txt` golden files
+    - generates `Foo.java.j2wasm.txt` if the generated output differs from `Foo.java.txt`
+    - `<incompatible j2wasm class>` indicates that `Foo` is not generated at all
+
+Regenerate both with gen_jsinterop_golden.py
 
 Example usage:
 
 jsinterop_generator_test(
         name = "SimpleTest",
         srcs = ["test.d.ts"],
-        expected_output = "test_output.txt",
 )
 
 """
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//:jsinterop_generator.bzl", "jsinterop_generator")
+load(
+    "//:jsinterop_generator.bzl",
+    "JS_INTEROP_J2WASM_RULE_NAME_PATTERN",
+    "JS_INTEROP_RULE_NAME_PATTERN",
+    "jsinterop_generator",
+)
 
 def jsinterop_generator_test(
         name,
         srcs,
-        expected_output,
         extension_type_prefix = None,
         global_scope_class_name = None,
         name_mapping_files = [],
@@ -27,7 +37,8 @@ def jsinterop_generator_test(
         j2cl_test_externs_list = None,
         integer_entities_files = [],
         wildcard_types_files = [],
-        generate_j2cl_build_test = None):
+        generate_j2cl_build_test = None,
+        generate_j2wasm_build_test = False):
     """Defines an integration test for jsinterop_generator.
 
     Args:
@@ -45,7 +56,6 @@ def jsinterop_generator_test(
       generate_j2cl_build_test: Whether to generate a J2CL build test.
     """
     jsinterop_generator_name = "%s__jsinterop_generator" % name
-    generator_output = ":%s__internal_src_generated.srcjar" % jsinterop_generator_name
     jsinterop_generator(
         name = jsinterop_generator_name,
         srcs = srcs,
@@ -57,7 +67,33 @@ def jsinterop_generator_test(
         integer_entities_files = integer_entities_files,
         wildcard_types_files = wildcard_types_files,
         generate_j2cl_build_test = generate_j2cl_build_test,
+        generate_j2wasm_library = True,
+        generate_j2wasm_build_test = generate_j2wasm_build_test,
     )
+
+    _jsinterop_generator_test(
+        name = name,
+        jsinterop_generator_name = jsinterop_generator_name,
+        enable_j2wasm = False,
+    )
+    _jsinterop_generator_test(
+        name = "%s-j2wasm" % name,
+        jsinterop_generator_name = jsinterop_generator_name,
+        enable_j2wasm = True,
+    )
+
+def _jsinterop_generator_test(
+        name,
+        jsinterop_generator_name,
+        enable_j2wasm):
+    expected_output = native.glob(["*.java.txt"])
+    if enable_j2wasm:
+        expected_output += native.glob(["*.java.j2wasm.txt"], allow_empty = True)
+
+    output_rule = (
+        JS_INTEROP_J2WASM_RULE_NAME_PATTERN if enable_j2wasm else JS_INTEROP_RULE_NAME_PATTERN
+    ) % jsinterop_generator_name
+    generator_output = ":%s.srcjar" % output_rule
 
     zip_tool = "@bazel_tools//tools/zip:zipper"
     java_format_tool = "//third_party:google_java_format-testonly"
@@ -77,5 +113,6 @@ def jsinterop_generator_test(
             native.package_name(),
             "$(rootpath %s)" % zip_tool,
             "$(rootpath %s)" % java_format_tool,
+            "true" if enable_j2wasm else "false",
         ],
     )

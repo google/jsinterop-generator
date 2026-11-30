@@ -15,6 +15,5 @@ package(
 jsinterop_generator_test(
     name = "iobjectiarraylike",
     srcs = ["iobjectiarraylike.js"],
-    expected_output = glob(["*.java.txt"]),
     deps = ["//javatests/jsinterop/generator/externs/natives"],
 )

@@ -15,7 +15,4 @@ package(
 jsinterop_generator_test(
     name = "modules",
     srcs = ["modules.js"],
-    expected_output = glob([
-        "*.java.txt",
-    ]),
 )

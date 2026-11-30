@@ -10,9 +10,12 @@ readonly GENERATED_JAR=${WORKSPACE}/$1
 readonly ORIGINAL_GOLDEN_FILES_DIR=$2
 readonly ZIP_TOOL=${WORKSPACE}/$3
 readonly GOOGLE_JAVA_FORMAT=$4
+readonly ENABLE_J2WASM=${5:-false}
 
 readonly GENERATED_FILES_DIR=$(mktemp -d)
 readonly GOLDEN_FILES_DIR=$(mktemp -d)
+
+readonly INCOMPATIBLE_J2WASM_MARKER="<incompatible j2wasm class>"
 
 cleanup() {
   rm -rf ${GENERATED_FILES_DIR}
@@ -48,8 +51,25 @@ setup_test() {
 
   # copy golden files, remove .txt suffix and format them
   for f in $(find "${ORIGINAL_GOLDEN_FILES_DIR}" -name '*.java.txt'); do
-     cp $f "${GOLDEN_FILES_DIR}"/$(basename ${f%.txt})
+    cp "${f}" "${GOLDEN_FILES_DIR}/$(basename "${f%.txt}")"
   done
+
+  if [[ "${ENABLE_J2WASM}" == "true" ]]; then
+    local target_file
+    for f in $(find "${ORIGINAL_GOLDEN_FILES_DIR}" -name '*.java.j2wasm.txt'); do
+      target_file="${GOLDEN_FILES_DIR}/$(basename "${f%.j2wasm.txt}")"
+      if [[ "$(< "${f}")" == "${INCOMPATIBLE_J2WASM_MARKER}" ]]; then
+        if [[ ! -e "${target_file}" ]]; then
+          log "Incompatible j2wasm golden file ${f} does not match any .java.txt golden file"
+          exit 1
+        fi
+        rm -f "${target_file}"
+      else
+        rm -f "${target_file}"
+        cp "${f}" "${target_file}"
+      fi
+    done
+  fi
   # TODO(dramaix): remove this when all feature are implemented.
   strip_java_comments ${GOLDEN_FILES_DIR}
   format_java_code ${GOLDEN_FILES_DIR}

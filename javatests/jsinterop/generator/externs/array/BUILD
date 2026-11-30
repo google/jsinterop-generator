@@ -15,7 +15,6 @@ package(
 jsinterop_generator_test(
     name = "array",
     srcs = ["array.js"],
-    expected_output = glob(["*.java.txt"]),
     extension_type_prefix = "Test",
     generate_j2cl_build_test = False,
     deps = ["//javatests/jsinterop/generator/externs/natives"],

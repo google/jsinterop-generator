@@ -15,7 +15,6 @@ package(
 jsinterop_generator_test(
     name = "entitiesrenaming",
     srcs = ["entitiesrenaming.js"],
-    expected_output = glob(["*.java.txt"]),
     global_scope_class_name = "Global",
     name_mapping_files = ["renaming.txt"],
 )

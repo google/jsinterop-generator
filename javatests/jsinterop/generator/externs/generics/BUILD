@@ -14,8 +14,5 @@ package(
 jsinterop_generator_test(
     name = "generics",
     srcs = ["generics.js"],
-    expected_output = glob([
-        "*.java.txt",
-    ]),
     deps = ["//javatests/jsinterop/generator/externs/natives"],
 )
