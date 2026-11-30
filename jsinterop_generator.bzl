@@ -133,28 +133,30 @@ def _jsinterop_generator_impl(ctx):
 
     _closure_impl(srcs, deps_files, types_mapping_file, ctx)
 
-    # generate the gwt.xml file by concatenating dependencies gwt inherits files
-    gwt_xml_file = ctx.outputs._gwt_xml_file
-    dep_gwt_module_names = deps_files.gwt_module_names
+    if bool(ctx.attr.gwt_module_name) != bool(ctx.outputs.gwt_xml_file):
+        fail("gwt_module_name and gwt_xml_file must be set together.")
 
-    gwt_xml_content = [
-        "<module>",
-        "<source path=\"\"/>",
-        "<inherits name=\"jsinterop.base.Base\" />",
-    ]
-    gwt_xml_content += ["<inherits name=\"%s\" />" % dep_module for dep_module in dep_gwt_module_names]
-    gwt_xml_content += ["</module>"]
+    gwt_module_names = []
+    if ctx.attr.gwt_module_name:
+        # generate the gwt.xml file by concatenating dependencies gwt inherits files
+        gwt_xml_content = [
+            "<module>",
+            "<source path=\"\"/>",
+            "<inherits name=\"jsinterop.base.Base\" />",
+        ]
+        gwt_xml_content += ["<inherits name=\"%s\" />" % dep_module for dep_module in deps_files.gwt_module_names]
+        gwt_xml_content.append("</module>")
 
-    ctx.actions.write(
-        output = gwt_xml_file,
-        content = "\n".join(gwt_xml_content),
-    )
+        ctx.actions.write(
+            output = ctx.outputs.gwt_xml_file,
+            content = "\n".join(gwt_xml_content),
+        )
 
-    # generate the gwt module name for dependency purpose
-    if not ctx.attr.package_prefix:
-        gwt_module_name = "%s" % ctx.attr.gwt_module_name
-    else:
-        gwt_module_name = "%s.%s" % (ctx.attr.package_prefix, ctx.attr.gwt_module_name)
+        # generate the gwt module name for dependency purpose
+        if not ctx.attr.package_prefix:
+            gwt_module_names = [ctx.attr.gwt_module_name]
+        else:
+            gwt_module_names = ["%s.%s" % (ctx.attr.package_prefix, ctx.attr.gwt_module_name)]
 
     # format output
     arguments = [
@@ -183,7 +185,7 @@ def _jsinterop_generator_impl(ctx):
         JsInteropGeneratorInfo(
             transitive_sources = depset(srcs, transitive = [deps_files.sources]),
             transitive_types_mappings = depset([types_mapping_file], transitive = [deps_files.types_mappings]),
-            gwt_module_names = [gwt_module_name],
+            gwt_module_names = gwt_module_names,
         ),
     ]
 
@@ -205,6 +207,7 @@ _jsinterop_generator = rule(
         "wildcard_types_files": attr.label_list(allow_files = True),
         "debug": attr.bool(),
         "gwt_module_name": attr.string(),
+        "gwt_xml_file": attr.output(),
         "runtime_deps": attr.label_list(),
         "custom_preprocessing_pass": attr.string_list(),
         "_zip": attr.label(
@@ -235,7 +238,6 @@ _jsinterop_generator = rule(
     outputs = {
         "_formatted_jar": "%{name}.srcjar",
         "_generated_jar": "%{name}_non_formatted.jar",
-        "_gwt_xml_file": "%{gwt_module_name}.gwt.xml",
     },
     implementation = _jsinterop_generator_impl,
 )
@@ -305,6 +307,7 @@ def jsinterop_generator(
             global_scope_class_name = "%sGlobal" % extension_type_prefix
 
         gwt_module_name = extension_type_prefix
+        gwt_xml_file = "%s.gwt.xml" % gwt_module_name
 
         _jsinterop_generator(
             name = jsinterop_generator_rule_name,
@@ -319,6 +322,7 @@ def jsinterop_generator(
             # TODO(dramaix): replace it by a blaze flag
             debug = False,
             gwt_module_name = gwt_module_name,
+            gwt_xml_file = gwt_xml_file,
             runtime_deps = runtime_deps,
             custom_preprocessing_pass = custom_preprocessing_pass,
             testonly = testonly,
@@ -326,7 +330,6 @@ def jsinterop_generator(
         )
 
         generated_jars = [":%s" % jsinterop_generator_rule_name]
-        gwt_xml_file = ":%s.gwt.xml" % gwt_module_name
 
         deps_java += [
             Label("@j2cl//:jsinterop-annotations"),
@@ -379,7 +382,7 @@ def jsinterop_generator(
         srcs = generated_jars,
         deps = deps_java,
         exports = exports_java,
-        resources = [gwt_xml_file] if gwt_xml_file else [],
+        resources = [":" + gwt_xml_file] if gwt_xml_file else [],
         visibility = visibility,
         testonly = testonly,
         # Keep compatibility with Java 11 for open source GWT.
