@@ -51,6 +51,8 @@ public abstract class Options {
 
     abstract Builder strict(boolean strict);
 
+    abstract Builder j2wasmEnabled(boolean j2wasmEnabled);
+
     abstract Builder customPreprocessingPasses(List<String> customPreprocessingPasses);
 
     abstract Options build();
@@ -70,6 +72,8 @@ public abstract class Options {
   public abstract boolean isDebugEnabled();
 
   public abstract boolean isStrict();
+
+  public abstract boolean isJ2wasmEnabled();
 
   /**
    * Returns list of the generated dependency files that contains the mapping between the native fqn
@@ -91,6 +95,6 @@ public abstract class Options {
   public abstract List<String> getCustomPreprocessingPasses();
 
   static Builder builder() {
-    return new AutoValue_Options.Builder();
+    return new AutoValue_Options.Builder().j2wasmEnabled(false);
   }
 }

@@ -8,6 +8,8 @@ By default, this rule produces a java_library with the same name usable with gwt
 By default, this rule produces a j2cl_library with the same name suffixed by '-j2cl'. This
 behavior can be disabled by setting the parameter generate_j2cl_library to False.
 
+If generate_j2wasm_library is set to True, this rule produces a j2wasm_library with the same name
+suffixed by '-j2wasm'.
 
 Examples:
 
@@ -26,17 +28,29 @@ Examples:
        name = "foo-j2cl",
        # contains generated sources
     )
-
 """
 
 load("@google_bazel_common//tools/javadoc:javadoc.bzl", "javadoc_library")
 load("@rules_java//java:defs.bzl", "java_library")
-load("@j2cl//build_defs:rules.bzl", "j2cl_library")
+load("@j2cl//build_defs:rules.bzl", "j2cl_library", "j2wasm_library")
 load("@rules_closure//closure:defs.bzl", "closure_js_library")
 
+DEFAULT_JAVA_DEPS = [
+    Label("@j2cl//:jsinterop-annotations"),
+    Label("@jsinterop_base//:jsinterop-base"),
+    Label("//third_party:jspecify_annotations"),
+]
+DEFAULT_J2CL_DEPS = [d.same_package_label("%s-j2cl" % d.name) for d in DEFAULT_JAVA_DEPS]
+DEFAULT_J2WASM_DEPS = [d.same_package_label("%s-j2wasm" % d.name) for d in DEFAULT_JAVA_DEPS]
+
 JS_INTEROP_RULE_NAME_PATTERN = "%s__internal_src_generated"
+JS_INTEROP_J2WASM_RULE_NAME_PATTERN = "%s__internal_j2wasm_src_generated"
 
 JsInteropGeneratorInfo = provider()
+
+def j2wasm_library_tags(generate_build_test):
+    """Returns the tags of a generated -j2wasm library."""
+    return ["j2wasm"] if generate_build_test else ["manual", "notap", "no-ide", "j2wasm"]
 
 def _get_generator_files(deps):
     transitive_srcs = [dep[JsInteropGeneratorInfo].transitive_sources for dep in deps]
@@ -94,6 +108,9 @@ def _closure_impl(srcs, deps_files, types_mapping_file, ctx):
 
     if ctx.attr.debug:
         arguments += ["--debug_mode"]
+
+    if ctx.attr.enable_j2wasm:
+        arguments += ["--enable_j2wasm"]
 
     if ctx.attr.runtime_deps:
         runtime_deps_expanded = [f.path for d in ctx.attr.runtime_deps for f in d.files.to_list()]
@@ -206,6 +223,7 @@ _jsinterop_generator = rule(
         "integer_entities_files": attr.label_list(allow_files = True),
         "wildcard_types_files": attr.label_list(allow_files = True),
         "debug": attr.bool(),
+        "enable_j2wasm": attr.bool(),
         "gwt_module_name": attr.string(),
         "gwt_xml_file": attr.output(),
         "runtime_deps": attr.label_list(),
@@ -257,6 +275,8 @@ def jsinterop_generator(
         package_prefix = None,
         generate_j2cl_library = True,
         generate_j2cl_build_test = None,
+        generate_j2wasm_library = False,
+        generate_j2wasm_build_test = False,
         externs_deps = None,  # Auto-populated from srcs by default.
         runtime_deps = [],
         custom_preprocessing_pass = [],
@@ -270,15 +290,26 @@ def jsinterop_generator(
 
     exports_java = [_absolute_label(export) for export in exports]
     exports_j2cl = ["%s-j2cl" % export for export in exports_java]
+    exports_j2wasm = ["%s-j2wasm" % export for export in exports_java]
     exports_js_interop_generator = [JS_INTEROP_RULE_NAME_PATTERN % export for export in exports_java]
+    exports_js_interop_generator_j2wasm = [
+        JS_INTEROP_J2WASM_RULE_NAME_PATTERN % export
+        for export in exports_java
+    ]
 
     deps_java = [_absolute_label(dep) for dep in deps]
     deps_j2cl = ["%s-j2cl" % dep for dep in deps_java]
+    deps_j2wasm = ["%s-j2wasm" % dep for dep in deps_java]
     deps_js_interop_generator = [JS_INTEROP_RULE_NAME_PATTERN % dep for dep in deps_java]
+    deps_js_interop_generator_j2wasm = [
+        JS_INTEROP_J2WASM_RULE_NAME_PATTERN % dep
+        for dep in deps_java
+    ]
 
     deps_java += [_absolute_label(gwt_java_dep) for gwt_java_dep in gwt_java_deps]
 
     jsinterop_generator_rule_name = JS_INTEROP_RULE_NAME_PATTERN % name
+    j2wasm_generator_rule_name = JS_INTEROP_J2WASM_RULE_NAME_PATTERN % name
 
     if srcs:
         generator_srcs = srcs[:]
@@ -287,7 +318,7 @@ def jsinterop_generator(
             package_prefix = _get_java_package(native.package_name())
 
         if externs_deps == None:
-            # Pass the extern files present in the srcs as deps of the j2cl_library
+            # Pass the extern files present in the srcs to j2cl_library / j2wasm_library
             externs_deps = srcs
 
         if externs_deps:
@@ -309,10 +340,10 @@ def jsinterop_generator(
         gwt_module_name = extension_type_prefix
         gwt_xml_file = "%s.gwt.xml" % gwt_module_name
 
-        _jsinterop_generator(
-            name = jsinterop_generator_rule_name,
+        generated_jars = [":%s" % jsinterop_generator_rule_name]
+
+        common_generator_args = dict(
             srcs = generator_srcs,
-            deps = deps_js_interop_generator,
             package_prefix = package_prefix,
             extension_type_prefix = extension_type_prefix,
             global_scope_class_name = global_scope_class_name,
@@ -321,26 +352,37 @@ def jsinterop_generator(
             wildcard_types_files = wildcard_types_files,
             # TODO(dramaix): replace it by a blaze flag
             debug = False,
-            gwt_module_name = gwt_module_name,
-            gwt_xml_file = gwt_xml_file,
             runtime_deps = runtime_deps,
             custom_preprocessing_pass = custom_preprocessing_pass,
             testonly = testonly,
             visibility = ["//visibility:public"],
         )
 
-        generated_jars = [":%s" % jsinterop_generator_rule_name]
+        _jsinterop_generator(
+            name = jsinterop_generator_rule_name,
+            deps = deps_js_interop_generator,
+            gwt_module_name = gwt_module_name,
+            gwt_xml_file = gwt_xml_file,
+            **common_generator_args
+        )
 
-        deps_java += [
-            Label("@j2cl//:jsinterop-annotations"),
-            Label("@jsinterop_base//:jsinterop-base"),
-            Label("//third_party:jspecify_annotations"),
-        ]
-        deps_j2cl += [
-            Label("@j2cl//:jsinterop-annotations-j2cl"),
-            Label("@jsinterop_base//:jsinterop-base-j2cl"),
-            Label("//third_party:jspecify_annotations-j2cl"),
-        ]
+        if generate_j2wasm_library:
+            _jsinterop_generator(
+                name = j2wasm_generator_rule_name,
+                deps = deps_js_interop_generator_j2wasm,
+                enable_j2wasm = True,
+                **common_generator_args
+            )
+
+            # Pass externs_deps directly in srcs rather than via :%s-externs, since
+            # :%s-externs depends on deps_j2cl.
+            j2wasm_srcs = [":%s.srcjar" % j2wasm_generator_rule_name] + externs_deps
+        else:
+            j2wasm_srcs = None
+
+        deps_java += DEFAULT_JAVA_DEPS
+        deps_j2cl += DEFAULT_J2CL_DEPS
+        deps_j2wasm += DEFAULT_J2WASM_DEPS
 
         native.filegroup(
             name = name + "_srcjar",
@@ -356,13 +398,34 @@ def jsinterop_generator(
             exports = exports_js_interop_generator,
         )
 
+        if generate_j2wasm_library:
+            _jsinterop_generator_export(
+                name = j2wasm_generator_rule_name,
+                exports = exports_js_interop_generator_j2wasm,
+            )
+
         generated_jars = None
+        j2wasm_srcs = None
         gwt_xml_file = None
 
     if not deps_java:
         # Passing an empty array to java_library fails when we define an exports attribute
         deps_java = None
         deps_j2cl = None
+        deps_j2wasm = None
+
+    if generate_j2wasm_library:
+        # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
+        j2wasm_library(
+            name = "%s-j2wasm" % name,
+            srcs = j2wasm_srcs,
+            generate_build_test = generate_j2wasm_build_test,
+            deps = deps_j2wasm,
+            exports = exports_j2wasm,
+            tags = j2wasm_library_tags(generate_j2wasm_build_test),
+            testonly = testonly,
+            visibility = visibility,
+        )
 
     if generate_j2cl_library:
         j2cl_library(

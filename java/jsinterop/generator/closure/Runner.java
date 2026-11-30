@@ -56,6 +56,9 @@ public class Runner {
   @Option(name = "--strict", usage = "Enabling strict mode: treats warning message as errors")
   boolean strict = false;
 
+  @Option(name = "--enable_j2wasm", usage = "Generate J2Wasm-compatible sources")
+  boolean j2wasmEnabled = false;
+
   @Option(
     name = "--dependency_mapping_file",
     usage =
@@ -108,6 +111,7 @@ public class Runner {
             .globalScopeClassName(globalScopeClassName)
             .debugEnabled(debugEnabled)
             .strict(strict)
+            .j2wasmEnabled(j2wasmEnabled)
             .dependencyMappingFiles(dependencyMappingFilePaths)
             .nameMappingFiles(nameMappingFilePaths)
             .integerEntitiesFiles(integerEntitiesFiles)

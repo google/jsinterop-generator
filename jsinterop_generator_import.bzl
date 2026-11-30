@@ -6,8 +6,17 @@ targets.
 """
 
 load("@rules_java//java:defs.bzl", "java_library")
-load("@j2cl//build_defs:rules.bzl", "j2cl_library")
-load(":jsinterop_generator.bzl", "JS_INTEROP_RULE_NAME_PATTERN", "JsInteropGeneratorInfo")
+load("@j2cl//build_defs:rules.bzl", "j2cl_library", "j2wasm_library")
+load(
+    ":jsinterop_generator.bzl",
+    "DEFAULT_J2CL_DEPS",
+    "DEFAULT_J2WASM_DEPS",
+    "DEFAULT_JAVA_DEPS",
+    "JS_INTEROP_J2WASM_RULE_NAME_PATTERN",
+    "JS_INTEROP_RULE_NAME_PATTERN",
+    "JsInteropGeneratorInfo",
+    "j2wasm_library_tags",
+)
 
 def _jsinterop_generator_import_impl(ctx):
     # expose files and properties used when the target is used as dependency
@@ -32,11 +41,14 @@ _jsinterop_generator_import = rule(
 def jsinterop_generator_import(
         name,
         srcs,
+        j2wasm_srcs = None,
         externs_srcs = [],
         types_mapping_files = [],
         gwt_module_name = None,
         gwt_xml = None,
         enable_jspecify_support = False,
+        generate_j2wasm_library = False,
+        generate_j2wasm_build_test = False,
         visibility = None):
     _jsinterop_generator_import(
         name = JS_INTEROP_RULE_NAME_PATTERN % name,
@@ -45,28 +57,37 @@ def jsinterop_generator_import(
         gwt_module_name = gwt_module_name,
     )
 
+    if generate_j2wasm_library:
+        native.alias(
+            name = JS_INTEROP_J2WASM_RULE_NAME_PATTERN % name,
+            actual = ":" + JS_INTEROP_RULE_NAME_PATTERN % name,
+        )
+
     java_library(
         name = name,
         srcs = srcs,
-        deps = [
-            Label("@j2cl//:jsinterop-annotations"),
-            Label("@jsinterop_base//:jsinterop-base"),
-            Label("//third_party:jspecify_annotations"),
-        ],
+        deps = DEFAULT_JAVA_DEPS,
         resources = [gwt_xml] if gwt_xml else [],
         visibility = visibility,
         # Keep compatibility with Java 11 for open source GWT.
         javacopts = ["-source 11 -target 11"],
     )
 
+    if generate_j2wasm_library:
+        # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
+        j2wasm_library(
+            name = "%s-j2wasm" % name,
+            srcs = j2wasm_srcs if j2wasm_srcs != None else srcs,
+            generate_build_test = generate_j2wasm_build_test,
+            tags = j2wasm_library_tags(generate_j2wasm_build_test),
+            visibility = visibility,
+            deps = DEFAULT_J2WASM_DEPS,
+        )
+
     j2cl_library(
         name = "%s-j2cl" % name,
         srcs = srcs,
         visibility = visibility,
-        deps = [
-            Label("@j2cl//:jsinterop-annotations-j2cl"),
-            Label("@jsinterop_base//:jsinterop-base-j2cl"),
-            Label("//third_party:jspecify_annotations-j2cl"),
-        ],
+        deps = DEFAULT_J2CL_DEPS,
         experimental_enable_jspecify_support_do_not_enable_without_jspecify_static_checking_or_you_might_cause_an_outage = enable_jspecify_support,
     )
