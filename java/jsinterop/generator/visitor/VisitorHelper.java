@@ -46,8 +46,6 @@ public final class VisitorHelper {
 
     new IntegerEntitiesConverter(integerEntities, problems).applyTo(program);
 
-    new ConstantRewriter().applyTo(program);
-
     new ResolveVarargsAmbiguity().applyTo(program);
 
     new UnionTypeMethodParameterHandler().applyTo(program);
@@ -85,8 +83,6 @@ public final class VisitorHelper {
 
     new MembersClassCleaner().applyTo(program);
 
-    new ConstructorVisitor().applyTo(program);
-
     new WildcardTypeCreator(
             unionTypeHelperTypeCreator.getUnionTypeHelperTypes(), wildcardTypes, problems)
         .applyTo(program);
@@ -96,6 +92,10 @@ public final class VisitorHelper {
     new JavaArrayParameterJsOverlayCreator().applyTo(program);
 
     new ObjectParameterJsOverlayCreator().applyTo(program);
+
+    new ConstructorVisitor().applyTo(program);
+
+    new ConstantRewriter().applyTo(program);
 
     new NamespaceAttributeRewriter().applyTo(program);
 
