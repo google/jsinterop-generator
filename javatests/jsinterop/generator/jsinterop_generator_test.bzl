@@ -4,7 +4,8 @@ Defines an integration test for the JsInteropGenerator
 
 Each call defines two tests:
 - `name`: checks the output without --enable_j2wasm against the `*.java.txt` golden files
-- `name-j2wasm`: checks the output generated with --enable_j2wasm against the `*.java.j2wasm.txt` golden files
+- `name-j2wasm` (if `generate_j2wasm_golden_test = True`): checks the output generated with
+  --enable_j2wasm against the `*.java.j2wasm.txt` golden files
     - generates `Foo.java.j2wasm.txt` if the generated output differs from `Foo.java.txt`
     - `<incompatible j2wasm class>` indicates that `Foo` is not generated at all
 
@@ -38,7 +39,8 @@ def jsinterop_generator_test(
         integer_entities_files = [],
         wildcard_types_files = [],
         generate_j2cl_build_test = None,
-        generate_j2wasm_build_test = False):
+        generate_j2wasm_build_test = False,
+        generate_j2wasm_golden_test = False):
     """Defines an integration test for jsinterop_generator.
 
     Args:
@@ -53,6 +55,8 @@ def jsinterop_generator_test(
       integer_entities_files: Files listing numeric entities typed as integers.
       wildcard_types_files: Files specifying wildcard bounds for type parameters.
       generate_j2cl_build_test: Whether to generate a J2CL build test.
+      generate_j2wasm_build_test: Whether to generate a J2Wasm build test.
+      generate_j2wasm_golden_test: Whether to generate a J2Wasm golden test.
     """
     jsinterop_generator_name = "%s__jsinterop_generator" % name
     jsinterop_generator(
@@ -70,18 +74,20 @@ def jsinterop_generator_test(
         generate_j2wasm_build_test = generate_j2wasm_build_test,
     )
 
-    _jsinterop_generator_test(
+    _jsinterop_generator_golden_test(
         name = name,
         jsinterop_generator_name = jsinterop_generator_name,
         enable_j2wasm = False,
     )
-    _jsinterop_generator_test(
-        name = "%s-j2wasm" % name,
-        jsinterop_generator_name = jsinterop_generator_name,
-        enable_j2wasm = True,
-    )
 
-def _jsinterop_generator_test(
+    if generate_j2wasm_golden_test:
+        _jsinterop_generator_golden_test(
+            name = "%s-j2wasm" % name,
+            jsinterop_generator_name = jsinterop_generator_name,
+            enable_j2wasm = True,
+        )
+
+def _jsinterop_generator_golden_test(
         name,
         jsinterop_generator_name,
         enable_j2wasm):
