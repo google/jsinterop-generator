@@ -1,0 +1,11 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.JsConstructorFn;
+import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public interface IncompatibleInterface
+    extends GenericInterface<JsConstructorFn<? extends NativeClass>> {}

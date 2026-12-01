@@ -1,0 +1,63 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.Js;
+import jsinterop.base.JsArrayLike;
+import jsinterop.base.JsBigint;
+import jsinterop.base.JsConstructorFn;
+import jsinterop.base.JsPropertyMap;
+import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+import jsinterop.generator.externs.j2wasm.dep.NativeEnum;
+import org.jspecify.annotations.Nullable;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class VarargsMethods {
+  @JsFunction
+  public interface JsFunctionVarargsAFn {
+    boolean onInvoke(String p0);
+  }
+
+  public native void jsFunctionVarargs(VarargsMethods.JsFunctionVarargsAFn... a);
+
+  public native void nativeArrayVarargs();
+
+  public native void nativeArrayVarargs(JsArrayLike<NativeClass>... a);
+
+  @JsOverlay
+  public final void nativeArrayVarargs(NativeClass[]... a) {
+    nativeArrayVarargs(Js.<JsArrayLike<NativeClass>[]>uncheckedCast(a));
+  }
+
+  public native void nativeBigintVarargs(JsBigint... a);
+
+  public native void nativeEnumVarargs(NativeEnum... a);
+
+  public native void nativePropertyMapVarargs(JsPropertyMap<String>... a);
+
+  public native void nativeVarargs(NativeClass... a);
+
+  public native void optionalAndNativeVarargs(String s, double d, NativeClass... a);
+
+  public native void optionalAndNativeVarargs(String s);
+
+  public native void optionalAndStringVarargs(String s, double d, String... a);
+
+  public native void optionalAndStringVarargs(String s);
+
+  public native void parametrizedIncompatibleVarargs(
+      GenericInterface<JsConstructorFn<? extends NativeClass>>... a);
+
+  public native void parametrizedNativeVarargs(GenericInterface<String>... a);
+
+  public native void primitiveNumberVarargs(double... a);
+
+  public native void removedTypeVarargs(IncompatibleClass... a);
+
+  public native void stringVarargs(String... a);
+
+  public native <V extends @Nullable Object> void typeVariableVarargs(V... a);
+}

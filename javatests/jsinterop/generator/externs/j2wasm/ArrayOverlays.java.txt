@@ -1,0 +1,99 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.Js;
+import jsinterop.base.JsArrayLike;
+import jsinterop.base.JsBigint;
+import jsinterop.base.JsConstructorFn;
+import jsinterop.base.JsPropertyMap;
+import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+import jsinterop.generator.externs.j2wasm.dep.NativeEnum;
+import jsinterop.generator.externs.natives.JsArray;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class ArrayOverlays {
+  @JsFunction
+  public interface JsFunctionArrayAFn {
+    boolean onInvoke(String p0);
+  }
+
+  public native void jsFunctionArray(JsArrayLike<ArrayOverlays.JsFunctionArrayAFn> a);
+
+  @JsOverlay
+  public final void jsFunctionArray(ArrayOverlays.JsFunctionArrayAFn[] a) {
+    jsFunctionArray(Js.<JsArrayLike<ArrayOverlays.JsFunctionArrayAFn>>uncheckedCast(a));
+  }
+
+  public native void nativeArray(
+      JsArrayLike<NativeClass> a, JsArrayLike<JsArrayLike<NativeClass>> matrix);
+
+  @JsOverlay
+  public final void nativeArray(NativeClass[] a, NativeClass[][] matrix) {
+    nativeArray(
+        Js.<JsArrayLike<NativeClass>>uncheckedCast(a),
+        Js.<JsArrayLike<JsArrayLike<NativeClass>>>uncheckedCast(matrix));
+  }
+
+  public native void nativeBigintArray(JsArrayLike<JsBigint> a);
+
+  @JsOverlay
+  public final void nativeBigintArray(JsBigint[] a) {
+    nativeBigintArray(Js.<JsArrayLike<JsBigint>>uncheckedCast(a));
+  }
+
+  public native void nativeEnumArray(JsArrayLike<NativeEnum> a);
+
+  @JsOverlay
+  public final void nativeEnumArray(NativeEnum[] a) {
+    nativeEnumArray(Js.<JsArrayLike<NativeEnum>>uncheckedCast(a));
+  }
+
+  public native void nativePropertyMapArray(JsArrayLike<JsPropertyMap<String>> a);
+
+  @JsOverlay
+  public final void nativePropertyMapArray(JsPropertyMap<String>[] a) {
+    nativePropertyMapArray(Js.<JsArrayLike<JsPropertyMap<String>>>uncheckedCast(a));
+  }
+
+  @JsOverlay
+  public final void parametrizedIncompatibleArray(
+      GenericInterface<JsConstructorFn<? extends NativeClass>>[] a) {
+    parametrizedIncompatibleArray(
+        Js.<JsArrayLike<GenericInterface<JsConstructorFn<? extends NativeClass>>>>uncheckedCast(a));
+  }
+
+  public native void parametrizedIncompatibleArray(
+      JsArrayLike<GenericInterface<JsConstructorFn<? extends NativeClass>>> a);
+
+  @JsOverlay
+  public final void parametrizedNativeArray(GenericInterface<String>[] a) {
+    parametrizedNativeArray(Js.<JsArrayLike<GenericInterface<String>>>uncheckedCast(a));
+  }
+
+  public native void parametrizedNativeArray(JsArrayLike<GenericInterface<String>> a);
+
+  public native void primitiveNumberArray(JsArray<Double> a);
+
+  @JsOverlay
+  public final void primitiveNumberArray(double[] a) {
+    primitiveNumberArray(Js.<JsArray<Double>>uncheckedCast(a));
+  }
+
+  @JsOverlay
+  public final void removedTypeArray(IncompatibleClass[] a) {
+    removedTypeArray(Js.<JsArrayLike<IncompatibleClass>>uncheckedCast(a));
+  }
+
+  public native void removedTypeArray(JsArrayLike<IncompatibleClass> a);
+
+  public native void stringArray(JsArrayLike<String> a);
+
+  @JsOverlay
+  public final void stringArray(String[] a) {
+    stringArray(Js.<JsArrayLike<String>>uncheckedCast(a));
+  }
+}

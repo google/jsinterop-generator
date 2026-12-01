@@ -1,0 +1,4 @@
+jsinterop.generator.externs.j2wasm.TypeReferenceUsage.methodWithExtendsNativeWildcard.s#0=EXTENDS
+jsinterop.generator.externs.j2wasm.TypeReferenceUsage.methodWithWildcardAndCtorFn.s#0=EXTENDS
+jsinterop.generator.externs.j2wasm.TypeReferenceUsage.methodWithExtendsCtorFnWildcard.s#0=EXTENDS
+jsinterop.generator.externs.j2wasm.TypeReferenceUsage.methodWithSuperCtorFnWildcard.s#0=SUPER

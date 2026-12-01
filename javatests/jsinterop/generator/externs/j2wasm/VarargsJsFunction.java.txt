@@ -1,0 +1,8 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+
+@JsFunction
+public interface VarargsJsFunction {
+  void onInvoke(String... p0);
+}

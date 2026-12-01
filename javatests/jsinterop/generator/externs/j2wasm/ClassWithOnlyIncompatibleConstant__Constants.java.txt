@@ -1,0 +1,10 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.JsConstructorFn;
+
+@JsType(isNative = true, name = "ClassWithOnlyIncompatibleConstant", namespace = JsPackage.GLOBAL)
+class ClassWithOnlyIncompatibleConstant__Constants {
+  static JsConstructorFn<? extends ClassWithOnlyIncompatibleConstant> CTOR;
+}

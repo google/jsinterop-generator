@@ -1,0 +1,92 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.Js;
+import jsinterop.base.JsArrayLike;
+import jsinterop.base.JsConstructorFn;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class JsFunctionMembers {
+  @JsFunction
+  public interface AcceptCtorFnParamCallbackCbFn {
+    @JsOverlay
+    default void onInvoke(Class<? extends NativeClass> p0) {
+      onInvoke(Js.asConstructorFn(p0));
+    }
+
+    void onInvoke(JsConstructorFn<? extends NativeClass> p0);
+  }
+
+  @JsFunction
+  public interface AcceptCtorFnReturnCallbackCbFn {
+    JsConstructorFn<? extends NativeClass> onInvoke();
+  }
+
+  @JsFunction
+  public interface AcceptNativeArrayOverlayCallbackCbFn {
+    void onInvoke(JsArrayLike<NativeClass> p0);
+
+    @JsOverlay
+    default void onInvoke(NativeClass[] p0) {
+      onInvoke(Js.<JsArrayLike<NativeClass>>uncheckedCast(p0));
+    }
+  }
+
+  @JsFunction
+  public interface AcceptNativeVarargsCallbackCbFn {
+    void onInvoke(NativeClass... p0);
+  }
+
+  @JsFunction
+  public interface AcceptNestedVarargsCallbackCbFn {
+    @JsFunction
+    public interface P0Fn {
+      void onInvoke(String... p0);
+    }
+
+    void onInvoke(JsFunctionMembers.AcceptNestedVarargsCallbackCbFn.P0Fn p0);
+  }
+
+  @JsFunction
+  public interface AcceptStringArrayOverlayCallbackCbFn {
+    void onInvoke(JsArrayLike<String> p0);
+
+    @JsOverlay
+    default void onInvoke(String[] p0) {
+      onInvoke(Js.<JsArrayLike<String>>uncheckedCast(p0));
+    }
+  }
+
+  @JsFunction
+  public interface AcceptStringVarargsCallbackCbFn {
+    void onInvoke(String... p0);
+  }
+
+  public VarargsJsFunction varargsTypedefField;
+
+  public native void acceptCtorFnParamCallback(JsFunctionMembers.AcceptCtorFnParamCallbackCbFn cb);
+
+  public native void acceptCtorFnReturnCallback(
+      JsFunctionMembers.AcceptCtorFnReturnCallbackCbFn cb);
+
+  public native void acceptNativeArrayOverlayCallback(
+      JsFunctionMembers.AcceptNativeArrayOverlayCallbackCbFn cb);
+
+  public native void acceptNativeVarargsCallback(
+      JsFunctionMembers.AcceptNativeVarargsCallbackCbFn cb);
+
+  public native void acceptNestedVarargsCallback(
+      JsFunctionMembers.AcceptNestedVarargsCallbackCbFn cb);
+
+  public native void acceptStringArrayOverlayCallback(
+      JsFunctionMembers.AcceptStringArrayOverlayCallbackCbFn cb);
+
+  public native void acceptStringVarargsCallback(
+      JsFunctionMembers.AcceptStringVarargsCallbackCbFn cb);
+
+  public native void acceptVarargsTypedef(VarargsJsFunction cb);
+}
