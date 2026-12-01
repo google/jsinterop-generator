@@ -464,3 +464,20 @@ TypeReferenceUsage.prototype.acceptDepKeptClass = function(kept) {};
  * @return {undefined}
  */
 TypeReferenceUsage.prototype.acceptDepVarargsCallback = function(callback) {};
+
+// The removed constructor already accepted zero arguments, so the implicit
+// public default constructor is valid and no constructor is added.
+/**
+ * @constructor
+ * @param {...string} args
+ */
+function ClassWithStringVarargsCtor(args) {}
+
+// The removed constructor required an argument, so a protected no-arg
+// constructor is added.
+/**
+ * @constructor
+ * @param {string} name
+ * @param {...string} rest
+ */
+function ClassWithRequiredParamAndStringVarargsCtor(name, rest) {}
