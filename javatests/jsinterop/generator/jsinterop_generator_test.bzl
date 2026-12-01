@@ -44,7 +44,6 @@ def jsinterop_generator_test(
     Args:
       name: Name of the test target.
       srcs: Closure extern files passed to `jsinterop_generator`.
-      expected_output: Expected `.java.txt` golden files for comparison.
       extension_type_prefix: Prefix used for generated extension types.
       global_scope_class_name: Java class name for the global scope.
       name_mapping_files: Files mapping symbol FQNs to renamed parameter names.
