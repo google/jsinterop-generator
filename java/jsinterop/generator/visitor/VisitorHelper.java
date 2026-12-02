@@ -94,6 +94,11 @@ public final class VisitorHelper {
 
     new ObjectParameterJsOverlayCreator().applyTo(program);
 
+    // Runs before J2wasmIncompatibleCleaner so that an interface is only considered a functional
+    // interface based on its full API, never because J2Wasm stripping left it with a single
+    // method.
+    new FunctionalInterfaceAnnotator().applyTo(program);
+
     if (j2wasmEnabled) {
       // Runs after all expansion, wildcard, and JsOverlay passes so that all J2Wasm exclusions are
       // handled in one place and shared wildcard directives are consumed before stripping. Runs
@@ -107,8 +112,6 @@ public final class VisitorHelper {
     new ConstantRewriter().applyTo(program);
 
     new NamespaceAttributeRewriter().applyTo(program);
-
-    new FunctionalInterfaceAnnotator().applyTo(program);
   }
 
   private VisitorHelper() {}

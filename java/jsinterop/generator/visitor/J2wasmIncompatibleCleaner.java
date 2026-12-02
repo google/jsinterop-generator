@@ -16,6 +16,7 @@
 package jsinterop.generator.visitor;
 
 import static com.google.common.base.Preconditions.checkState;
+import static jsinterop.generator.model.AnnotationType.FUNCTIONAL_INTERFACE;
 import static jsinterop.generator.model.AnnotationType.JS_FUNCTION;
 import static jsinterop.generator.model.AnnotationType.JS_OVERLAY;
 import static jsinterop.generator.model.PredefinedTypes.ARRAY_STAMPER;
@@ -63,6 +64,11 @@ import jsinterop.generator.model.WildcardTypeReference;
  * protected}, or {@code private} if all removed constructors were {@code private}) so as to prevent
  * instantiation via an implicit default constructor. However, if there was a public varargs
  * constructor, the implicit default constructor is valid, and no new constructor is added.
+ *
+ * <p>When the only abstract method of a functional interface is removed, its {@code
+ * FunctionalInterface} annotation is removed too. This pass must run after {@link
+ * FunctionalInterfaceAnnotator} so that an interface does not become a functional interface in
+ * J2Wasm only.
  */
 public class J2wasmIncompatibleCleaner implements ModelVisitor {
 
@@ -256,8 +262,18 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
       }
 
       maybeAddNonPublicConstructor(type, originalConstructors);
+      maybeRemoveFunctionalInterfaceAnnotation(type);
 
       return type;
+    }
+
+    private static void maybeRemoveFunctionalInterfaceAnnotation(Type type) {
+      // If an interface marked as a functional interface no longer has a single abstract method
+      // after the removal of incompatible members, its functional interface annotation is removed.
+      if (type.hasAnnotation(FUNCTIONAL_INTERFACE)
+          && !FunctionalInterfaceAnnotator.hasSingleAbstractMethod(type)) {
+        type.removeAnnotation(FUNCTIONAL_INTERFACE);
+      }
     }
 
     private static void maybeAddNonPublicConstructor(Type type, List<Method> originalConstructors) {

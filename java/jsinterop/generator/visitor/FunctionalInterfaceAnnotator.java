@@ -35,11 +35,15 @@ public final class FunctionalInterfaceAnnotator implements ModelVisitor {
             if (type.isInterface()
                 && !type.isStructural()
                 && type.getExtendedTypes().isEmpty()
-                && type.getMethods().stream().filter(m -> !m.isDefault() && !m.isStatic()).count()
-                    == 1) {
+                && hasSingleAbstractMethod(type)) {
               type.addAnnotation(Annotation.builder().type(FUNCTIONAL_INTERFACE).build());
             }
           }
         });
+  }
+
+  /** Returns true if the type declares exactly one abstract method. */
+  static boolean hasSingleAbstractMethod(Type type) {
+    return type.getMethods().stream().filter(m -> !m.isDefault() && !m.isStatic()).count() == 1;
   }
 }
