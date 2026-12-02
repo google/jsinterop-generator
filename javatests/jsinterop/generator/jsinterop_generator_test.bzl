@@ -2,7 +2,7 @@
 
 Defines an integration test for the JsInteropGenerator
 
-Each call defines two tests:
+Each call defines:
 - `name`: checks the output without --enable_j2wasm against the `*.java.txt` golden files
 - `name-j2wasm` (if `generate_j2wasm_golden_test = True`): checks the output generated with
   --enable_j2wasm against the `*.java.j2wasm.txt` golden files
@@ -39,8 +39,8 @@ def jsinterop_generator_test(
         integer_entities_files = [],
         wildcard_types_files = [],
         generate_j2cl_build_test = None,
-        generate_j2wasm_build_test = False,
-        generate_j2wasm_golden_test = False):
+        generate_j2wasm_golden_test = False,
+        generate_j2wasm_build_test = True):
     """Defines an integration test for jsinterop_generator.
 
     Args:
@@ -74,20 +74,19 @@ def jsinterop_generator_test(
         generate_j2wasm_build_test = generate_j2wasm_build_test,
     )
 
-    _jsinterop_generator_golden_test(
+    _jsinterop_generator_test(
         name = name,
         jsinterop_generator_name = jsinterop_generator_name,
         enable_j2wasm = False,
     )
-
     if generate_j2wasm_golden_test:
-        _jsinterop_generator_golden_test(
+        _jsinterop_generator_test(
             name = "%s-j2wasm" % name,
             jsinterop_generator_name = jsinterop_generator_name,
             enable_j2wasm = True,
         )
 
-def _jsinterop_generator_golden_test(
+def _jsinterop_generator_test(
         name,
         jsinterop_generator_name,
         enable_j2wasm):

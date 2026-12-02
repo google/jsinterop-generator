@@ -50,14 +50,38 @@ public enum PredefinedTypes {
   JS_PACKAGE("jsinterop.annotations.JsPackage", null),
   JS_FUNCTION("jsinterop.annotations.JsFunction", null),
   JS_OVERLAY("jsinterop.annotations.JsOverlay", null),
-  JS_ARRAY_LIKE("jsinterop.base.JsArrayLike", "IArrayLike", true),
-  JS_BIGINT("jsinterop.base.JsBigint", "bigint", true),
-  JS_PROPERTY_MAP("jsinterop.base.JsPropertyMap", "IObject", true),
+  JS_ARRAY_LIKE(
+      "jsinterop.base.JsArrayLike",
+      "IArrayLike",
+      /* isInstanceofAllowed= */ false,
+      /* isNativeJsType= */ true),
+  JS_BIGINT(
+      "jsinterop.base.JsBigint",
+      "bigint",
+      /* isInstanceofAllowed= */ false,
+      /* isNativeJsType= */ true),
+  JS_PROPERTY_MAP(
+      "jsinterop.base.JsPropertyMap",
+      "IObject",
+      /* isInstanceofAllowed= */ false,
+      /* isNativeJsType= */ true),
   JS("jsinterop.base.Js", null),
-  ANY("jsinterop.base.Any", null, true),
-  JS_CONSTRUCTOR_FN("jsinterop.base.JsConstructorFn", null, true),
-  ITHENABLE("elemental2.promise.IThenable", "IThenable", true),
-  PROMISE("elemental2.promise.Promise", "Promise"),
+  ANY("jsinterop.base.Any", null, /* isInstanceofAllowed= */ false, /* isNativeJsType= */ true),
+  JS_CONSTRUCTOR_FN(
+      "jsinterop.base.JsConstructorFn",
+      null,
+      /* isInstanceofAllowed= */ false,
+      /* isNativeJsType= */ false),
+  ITHENABLE(
+      "elemental2.promise.IThenable",
+      "IThenable",
+      /* isInstanceofAllowed= */ false,
+      /* isNativeJsType= */ true),
+  PROMISE(
+      "elemental2.promise.Promise",
+      "Promise",
+      /* isInstanceofAllowed= */ true,
+      /* isNativeJsType= */ true),
   ARRAY_STAMPER("javaemul.internal.ArrayStamper", null),
   FUNCTIONAL_INTERFACE("java.lang.FunctionalInterface", null);
 
@@ -87,7 +111,8 @@ public enum PredefinedTypes {
   private final String typeName;
   private final String typeSignature;
   private final LiteralExpression defaultValue;
-  private final boolean isNativeJsTypeInterface;
+  private final boolean isInstanceofAllowed;
+  private final boolean isNativeJsType;
 
   /** Constructor defining a PredefinedType representing a known primitive type */
   PredefinedTypes(
@@ -98,16 +123,18 @@ public enum PredefinedTypes {
     this.typeName = typeName;
     this.typeSignature = typeSignature;
     this.defaultValue = defaultValue;
-    this.isNativeJsTypeInterface = false;
+    this.isInstanceofAllowed = true;
+    this.isNativeJsType = false;
   }
 
   /** Constructor defining a PredefinedType representing a known declared type */
   PredefinedTypes(String javaFqn, String nativeFqn) {
-    this(javaFqn, nativeFqn, false);
+    this(javaFqn, nativeFqn, /* isInstanceofAllowed= */ true, /* isNativeJsType= */ false);
   }
 
   /** Constructor defining a PredefinedType representing a known declared type */
-  PredefinedTypes(String javaFqn, String nativeFqn, boolean isNativeJsTypeInterface) {
+  PredefinedTypes(
+      String javaFqn, String nativeFqn, boolean isInstanceofAllowed, boolean isNativeJsType) {
     checkState(javaFqn.lastIndexOf(".") > 0);
 
     this.javaFqn = javaFqn;
@@ -116,7 +143,8 @@ public enum PredefinedTypes {
     this.typeName = javaFqn.substring(javaFqn.lastIndexOf(".") + 1);
     this.typeSignature = "L" + javaFqn.replace('.', '/');
     this.defaultValue = NULL;
-    this.isNativeJsTypeInterface = isNativeJsTypeInterface;
+    this.isInstanceofAllowed = isInstanceofAllowed;
+    this.isNativeJsType = isNativeJsType;
   }
 
   public static boolean isPrimitiveTypeReference(TypeReference typeReference) {
@@ -189,7 +217,12 @@ public enum PredefinedTypes {
 
     @Override
     public boolean isInstanceofAllowed() {
-      return !predefinedType.isNativeJsTypeInterface;
+      return predefinedType.isInstanceofAllowed;
+    }
+
+    @Override
+    public boolean isNativeJsType() {
+      return predefinedType.isNativeJsType;
     }
 
     @Override

@@ -1,0 +1,11 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.generator.externs.natives.JsObject;
+import org.jspecify.annotations.Nullable;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class ClassWithObjectVarargsCtor {
+  public ClassWithObjectVarargsCtor(@Nullable JsObject... args) {}
+}

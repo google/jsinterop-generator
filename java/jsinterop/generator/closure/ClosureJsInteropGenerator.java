@@ -92,6 +92,7 @@ class ClosureJsInteropGenerator {
         javaProgram,
         readListFiles(options.getIntegerEntitiesFiles()),
         readKeyValueFiles(options.getWildcardTypesFiles()),
+        options.isJ2wasmEnabled(),
         problems);
   }
 

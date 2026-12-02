@@ -126,6 +126,11 @@ public class ParametrizedTypeReference extends AbstractTypeReference
   }
 
   @Override
+  public boolean isNativeJsType() {
+    return mainType.isNativeJsType();
+  }
+
+  @Override
   public boolean isReferenceTo(PredefinedTypes predefinedType) {
     return mainType.isReferenceTo(predefinedType);
   }

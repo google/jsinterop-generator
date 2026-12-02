@@ -29,6 +29,7 @@ public final class VisitorHelper {
       Program program,
       List<String> integerEntities,
       Map<String, String> wildcardTypes,
+      boolean j2wasmEnabled,
       Problems problems) {
     new ParametrizedObjectReferenceRewriter().applyTo(program);
 
@@ -92,6 +93,14 @@ public final class VisitorHelper {
     new JavaArrayParameterJsOverlayCreator().applyTo(program);
 
     new ObjectParameterJsOverlayCreator().applyTo(program);
+
+    if (j2wasmEnabled) {
+      // Runs after all expansion, wildcard, and JsOverlay passes so that all J2Wasm exclusions are
+      // handled in one place and shared wildcard directives are consumed before stripping. Runs
+      // before ConstructorVisitor so that a super constructor call never targets a removed
+      // constructor.
+      new J2wasmIncompatibleCleaner().applyTo(program);
+    }
 
     new ConstructorVisitor().applyTo(program);
 

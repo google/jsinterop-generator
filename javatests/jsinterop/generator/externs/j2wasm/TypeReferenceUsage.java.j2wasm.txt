@@ -1,0 +1,16 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.generator.externs.j2wasm.dep.DepKeptClass;
+import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class TypeReferenceUsage {
+  public native void acceptDepKeptClass(DepKeptClass kept);
+
+  public native void keptMethod();
+
+  public native void methodWithExtendsNativeWildcard(GenericInterface<? extends NativeClass> s);
+}

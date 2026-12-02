@@ -133,6 +133,11 @@ public abstract class TypeReference {
     return true;
   }
 
+  /** Returns true if the type reference is a reference to a native JsType or a native JsEnum. */
+  public boolean isNativeJsType() {
+    return false;
+  }
+
   public Type getTypeDeclaration() {
     // by default, a type reference doesn't have access to the type declaration
     return null;

@@ -1,0 +1,33 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.Js;
+import jsinterop.base.JsArrayLike;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class JsFunctionMembers {
+  @JsFunction
+  public interface AcceptNativeArrayOverlayCallbackCbFn {
+    void onInvoke(JsArrayLike<NativeClass> p0);
+
+    @JsOverlay
+    default void onInvoke(NativeClass[] p0) {
+      onInvoke(Js.<JsArrayLike<NativeClass>>uncheckedCast(p0));
+    }
+  }
+
+  @JsFunction
+  public interface AcceptStringArrayOverlayCallbackCbFn {
+    void onInvoke(JsArrayLike<String> p0);
+  }
+
+  public native void acceptNativeArrayOverlayCallback(
+      JsFunctionMembers.AcceptNativeArrayOverlayCallbackCbFn cb);
+
+  public native void acceptStringArrayOverlayCallback(
+      JsFunctionMembers.AcceptStringArrayOverlayCallbackCbFn cb);
+}

@@ -99,6 +99,11 @@ public class JavaTypeReference extends AbstractTypeReference {
   }
 
   @Override
+  public boolean isNativeJsType() {
+    return typeDeclaration.isNativeJsType();
+  }
+
+  @Override
   public TypeReference acceptInternal(Processor processor) {
     return Visitor_JavaTypeReference.visit(processor, this);
   }

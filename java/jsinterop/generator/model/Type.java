@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.Iterables.transform;
 import static com.google.common.collect.Sets.newHashSet;
+import static jsinterop.generator.model.AnnotationType.JS_ENUM;
 import static jsinterop.generator.model.AnnotationType.JS_TYPE;
 import static jsinterop.generator.model.EntityKind.CLASS;
 import static jsinterop.generator.model.EntityKind.CONSTRUCTOR;
@@ -350,6 +351,13 @@ public class Type extends Entity implements HasTypeParameters {
 
   public boolean isNativeInterface() {
     return hasAnnotation(JS_TYPE) && getAnnotation(JS_TYPE).getIsNativeAttribute() && isInterface();
+  }
+
+  /** Returns true if the type is a native JsType or a native JsEnum. */
+  public boolean isNativeJsType() {
+    Annotation annotation =
+        hasAnnotation(JS_TYPE) ? getAnnotation(JS_TYPE) : getAnnotation(JS_ENUM);
+    return annotation != null && annotation.getIsNativeAttribute();
   }
 
   @Override

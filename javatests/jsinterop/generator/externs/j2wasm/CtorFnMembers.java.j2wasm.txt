@@ -1,0 +1,12 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class CtorFnMembers {
+  @JsOverlay public static final String keptConstant = CtorFnMembers__Constants.keptConstant;
+
+  public native void keptMethod();
+}

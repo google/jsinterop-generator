@@ -1,0 +1,142 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
+import jsinterop.base.Js;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+import jsinterop.generator.externs.natives.JsArray;
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL)
+public class UnionTypes {
+  @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
+  public interface AllUnsupportedUnionVUnionType {
+    @JsOverlay
+    static UnionTypes.AllUnsupportedUnionVUnionType of(Object o) {
+      return Js.cast(o);
+    }
+  }
+
+  @JsFunction
+  public interface InstanceOfUnionVFn {
+    void onInvoke();
+  }
+
+  @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
+  public interface InstanceOfUnionVUnionType {
+    @JsOverlay
+    static UnionTypes.InstanceOfUnionVUnionType of(Object o) {
+      return Js.cast(o);
+    }
+
+    @JsOverlay
+    default boolean asBoolean() {
+      return Js.asBoolean(this);
+    }
+
+    @JsOverlay
+    default double asDouble() {
+      return Js.asDouble(this);
+    }
+
+    @JsOverlay
+    default UnionTypes.InstanceOfUnionVFn asInstanceOfUnionVFn() {
+      return Js.cast(this);
+    }
+
+    @JsOverlay
+    default JsArray<String> asJsArray() {
+      return Js.cast(this);
+    }
+
+    @JsOverlay
+    default NativeClass asNativeClass() {
+      return Js.cast(this);
+    }
+
+    @JsOverlay
+    default String asString() {
+      return Js.asString(this);
+    }
+
+    @JsOverlay
+    default boolean isBoolean() {
+      return (Object) this instanceof Boolean;
+    }
+
+    @JsOverlay
+    default boolean isDouble() {
+      return (Object) this instanceof Double;
+    }
+
+    @JsOverlay
+    default boolean isInstanceOfUnionVFn() {
+      return (Object) this instanceof UnionTypes.InstanceOfUnionVFn;
+    }
+
+    @JsOverlay
+    default boolean isString() {
+      return (Object) this instanceof String;
+    }
+  }
+
+  @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
+  public interface PartialUnsupportedUnionCbUnionType {
+    @JsOverlay
+    static UnionTypes.PartialUnsupportedUnionCbUnionType of(Object o) {
+      return Js.cast(o);
+    }
+
+    @JsOverlay
+    default String asString() {
+      return Js.asString(this);
+    }
+
+    @JsOverlay
+    default boolean isString() {
+      return (Object) this instanceof String;
+    }
+  }
+
+  public native void allUnsupportedUnion(UnionTypes.AllUnsupportedUnionVUnionType v);
+
+  @JsOverlay
+  public final void instanceOfUnion(UnionTypes.InstanceOfUnionVFn v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  public native void instanceOfUnion(UnionTypes.InstanceOfUnionVUnionType v);
+
+  @JsOverlay
+  public final void instanceOfUnion(JsArray<String> v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  @JsOverlay
+  public final void instanceOfUnion(NativeClass v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  @JsOverlay
+  public final void instanceOfUnion(String v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  @JsOverlay
+  public final void instanceOfUnion(boolean v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  @JsOverlay
+  public final void instanceOfUnion(double v) {
+    instanceOfUnion(Js.<UnionTypes.InstanceOfUnionVUnionType>uncheckedCast(v));
+  }
+
+  public native void partialUnsupportedUnion(UnionTypes.PartialUnsupportedUnionCbUnionType cb);
+
+  @JsOverlay
+  public final void partialUnsupportedUnion(String cb) {
+    partialUnsupportedUnion(Js.<UnionTypes.PartialUnsupportedUnionCbUnionType>uncheckedCast(cb));
+  }
+}

@@ -83,6 +83,10 @@ public class ArrayTypeReference extends TypeReference implements DelegableTypeRe
     return arrayType;
   }
 
+  public TypeReference getLeafType() {
+    return arrayType instanceof ArrayTypeReference nested ? nested.getLeafType() : arrayType;
+  }
+
   @Override
   public final boolean equals(Object o) {
     if (this == o) {
