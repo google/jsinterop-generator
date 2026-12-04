@@ -1,7 +1,7 @@
 module(name = "sample")
 
 bazel_dep(name = "jsinterop_generator")
-bazel_dep(name = "rules_jvm_external", version = "6.6")
+bazel_dep(name = "rules_jvm_external", version = "7.2")
 
 # Use the repository's version of jsinterop_generator.
 local_path_override(
