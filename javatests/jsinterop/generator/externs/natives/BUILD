@@ -28,8 +28,6 @@ jsinterop_generator_import(
         "JsObject.java",
     ],
     externs_srcs = ["native.js"],
-    generate_j2wasm_build_test = True,
-    generate_j2wasm_library = True,
     # TODO(b/576816812): Use a separate JsArray.java without Object varargs, which cannot cross
     # the Wasm-JS boundary.
     j2wasm_srcs = [

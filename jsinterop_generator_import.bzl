@@ -15,7 +15,6 @@ load(
     "JS_INTEROP_J2WASM_RULE_NAME_PATTERN",
     "JS_INTEROP_RULE_NAME_PATTERN",
     "JsInteropGeneratorInfo",
-    "j2wasm_library_tags",
 )
 
 def _jsinterop_generator_import_impl(ctx):
@@ -47,8 +46,6 @@ def jsinterop_generator_import(
         gwt_module_name = None,
         gwt_xml = None,
         enable_jspecify_support = False,
-        generate_j2wasm_library = False,
-        generate_j2wasm_build_test = False,
         visibility = None):
     _jsinterop_generator_import(
         name = JS_INTEROP_RULE_NAME_PATTERN % name,
@@ -57,11 +54,10 @@ def jsinterop_generator_import(
         gwt_module_name = gwt_module_name,
     )
 
-    if generate_j2wasm_library:
-        native.alias(
-            name = JS_INTEROP_J2WASM_RULE_NAME_PATTERN % name,
-            actual = ":" + JS_INTEROP_RULE_NAME_PATTERN % name,
-        )
+    native.alias(
+        name = JS_INTEROP_J2WASM_RULE_NAME_PATTERN % name,
+        actual = ":" + JS_INTEROP_RULE_NAME_PATTERN % name,
+    )
 
     java_library(
         name = name,
@@ -73,16 +69,14 @@ def jsinterop_generator_import(
         javacopts = ["-source 11 -target 11"],
     )
 
-    if generate_j2wasm_library:
-        # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
-        j2wasm_library(
-            name = "%s-j2wasm" % name,
-            srcs = j2wasm_srcs if j2wasm_srcs != None else srcs,
-            generate_build_test = generate_j2wasm_build_test,
-            tags = j2wasm_library_tags(generate_j2wasm_build_test),
-            visibility = visibility,
-            deps = DEFAULT_J2WASM_DEPS,
-        )
+    # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
+    j2wasm_library(
+        name = "%s-j2wasm" % name,
+        srcs = j2wasm_srcs if j2wasm_srcs != None else srcs,
+        visibility = visibility,
+        deps = DEFAULT_J2WASM_DEPS,
+        tags = ["j2wasm"],
+    )
 
     j2cl_library(
         name = "%s-j2cl" % name,

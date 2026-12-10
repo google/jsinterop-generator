@@ -8,8 +8,7 @@ By default, this rule produces a java_library with the same name usable with gwt
 By default, this rule produces a j2cl_library with the same name suffixed by '-j2cl'. This
 behavior can be disabled by setting the parameter generate_j2cl_library to False.
 
-If generate_j2wasm_library is set to True, this rule produces a j2wasm_library with the same name
-suffixed by '-j2wasm'.
+By default, this rule produces a j2wasm_library with the same name suffixed by '-j2wasm'.
 
 Examples:
 
@@ -26,6 +25,11 @@ Examples:
 
     j2cl_library(
        name = "foo-j2cl",
+       # contains generated sources
+    )
+
+    j2wasm_library(
+       name = "foo-j2wasm",
        # contains generated sources
     )
 """
@@ -47,10 +51,6 @@ JS_INTEROP_RULE_NAME_PATTERN = "%s__internal_src_generated"
 JS_INTEROP_J2WASM_RULE_NAME_PATTERN = "%s__internal_j2wasm_src_generated"
 
 JsInteropGeneratorInfo = provider()
-
-def j2wasm_library_tags(generate_build_test):
-    """Returns the tags of a generated -j2wasm library."""
-    return ["j2wasm"] if generate_build_test else ["manual", "notap", "no-ide", "j2wasm"]
 
 def _get_generator_files(deps):
     transitive_srcs = [dep[JsInteropGeneratorInfo].transitive_sources for dep in deps]
@@ -275,8 +275,6 @@ def jsinterop_generator(
         package_prefix = None,
         generate_j2cl_library = True,
         generate_j2cl_build_test = None,
-        generate_j2wasm_library = False,
-        generate_j2wasm_build_test = False,
         externs_deps = None,  # Auto-populated from srcs by default.
         runtime_deps = [],
         custom_preprocessing_pass = [],
@@ -366,19 +364,16 @@ def jsinterop_generator(
             **common_generator_args
         )
 
-        if generate_j2wasm_library:
-            _jsinterop_generator(
-                name = j2wasm_generator_rule_name,
-                deps = deps_js_interop_generator_j2wasm,
-                enable_j2wasm = True,
-                **common_generator_args
-            )
+        _jsinterop_generator(
+            name = j2wasm_generator_rule_name,
+            deps = deps_js_interop_generator_j2wasm,
+            enable_j2wasm = True,
+            **common_generator_args
+        )
 
-            # Pass externs_deps directly in srcs rather than via :%s-externs, since
-            # :%s-externs depends on deps_j2cl.
-            j2wasm_srcs = [":%s.srcjar" % j2wasm_generator_rule_name] + externs_deps
-        else:
-            j2wasm_srcs = None
+        # Pass externs_deps directly in srcs rather than via :%s-externs, since
+        # :%s-externs depends on deps_j2cl.
+        j2wasm_srcs = [":%s.srcjar" % j2wasm_generator_rule_name] + externs_deps
 
         deps_java += DEFAULT_JAVA_DEPS
         deps_j2cl += DEFAULT_J2CL_DEPS
@@ -398,11 +393,10 @@ def jsinterop_generator(
             exports = exports_js_interop_generator,
         )
 
-        if generate_j2wasm_library:
-            _jsinterop_generator_export(
-                name = j2wasm_generator_rule_name,
-                exports = exports_js_interop_generator_j2wasm,
-            )
+        _jsinterop_generator_export(
+            name = j2wasm_generator_rule_name,
+            exports = exports_js_interop_generator_j2wasm,
+        )
 
         generated_jars = None
         j2wasm_srcs = None
@@ -414,18 +408,16 @@ def jsinterop_generator(
         deps_j2cl = None
         deps_j2wasm = None
 
-    if generate_j2wasm_library:
-        # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
-        j2wasm_library(
-            name = "%s-j2wasm" % name,
-            srcs = j2wasm_srcs,
-            generate_build_test = generate_j2wasm_build_test,
-            deps = deps_j2wasm,
-            exports = exports_j2wasm,
-            tags = j2wasm_library_tags(generate_j2wasm_build_test),
-            testonly = testonly,
-            visibility = visibility,
-        )
+    # Declared before j2cl_library so it doesn't generate its own -j2wasm target.
+    j2wasm_library(
+        name = "%s-j2wasm" % name,
+        srcs = j2wasm_srcs,
+        deps = deps_j2wasm,
+        exports = exports_j2wasm,
+        tags = ["j2wasm"],
+        testonly = testonly,
+        visibility = visibility,
+    )
 
     if generate_j2cl_library:
         j2cl_library(

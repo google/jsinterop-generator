@@ -39,8 +39,7 @@ def jsinterop_generator_test(
         integer_entities_files = [],
         wildcard_types_files = [],
         generate_j2cl_build_test = None,
-        generate_j2wasm_golden_test = False,
-        generate_j2wasm_build_test = True):
+        generate_j2wasm_golden_test = False):
     """Defines an integration test for jsinterop_generator.
 
     Args:
@@ -55,7 +54,6 @@ def jsinterop_generator_test(
       integer_entities_files: Files listing numeric entities typed as integers.
       wildcard_types_files: Files specifying wildcard bounds for type parameters.
       generate_j2cl_build_test: Whether to generate a J2CL build test.
-      generate_j2wasm_build_test: Whether to generate a J2Wasm build test.
       generate_j2wasm_golden_test: Whether to generate a J2Wasm golden test.
     """
     jsinterop_generator_name = "%s__jsinterop_generator" % name
@@ -70,8 +68,6 @@ def jsinterop_generator_test(
         integer_entities_files = integer_entities_files,
         wildcard_types_files = wildcard_types_files,
         generate_j2cl_build_test = generate_j2cl_build_test,
-        generate_j2wasm_library = True,
-        generate_j2wasm_build_test = generate_j2wasm_build_test,
     )
 
     _jsinterop_generator_test(
