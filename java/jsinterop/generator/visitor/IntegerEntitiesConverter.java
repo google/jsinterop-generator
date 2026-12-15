@@ -16,11 +16,14 @@
  */
 package jsinterop.generator.visitor;
 
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static jsinterop.generator.model.PredefinedTypes.DOUBLE;
 import static jsinterop.generator.model.PredefinedTypes.DOUBLE_OBJECT;
 import static jsinterop.generator.model.PredefinedTypes.INT;
 
+import com.google.common.collect.ImmutableMultiset;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Multiset;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -42,6 +45,15 @@ public class IntegerEntitiesConverter implements ModelVisitor {
     // use of LinkedHashSet for always reporting unused entities in the same order
     this.unusedIntegerEntities = new LinkedHashSet<>(integerEntities);
     this.problems = problems;
+
+    if (this.integerEntities.size() < integerEntities.size()) {
+      problems.error(
+          "Duplicate integer entities: %s",
+          ImmutableMultiset.copyOf(integerEntities).entrySet().stream()
+              .filter(entry -> entry.getCount() > 1)
+              .map(Multiset.Entry::getElement)
+              .collect(toImmutableSet()));
+    }
   }
 
   @Override

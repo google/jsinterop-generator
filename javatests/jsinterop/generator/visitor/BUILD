@@ -18,3 +18,15 @@ java_test(
         "//third_party:junit",
     ],
 )
+
+java_test(
+    name = "IntegerEntitiesConverterTest",
+    srcs = ["IntegerEntitiesConverterTest.java"],
+    deps = [
+        "//java/jsinterop/generator/helper",
+        "//java/jsinterop/generator/model",
+        "//java/jsinterop/generator/visitor",
+        "//third_party:guava",
+        "//third_party:junit",
+    ],
+)
