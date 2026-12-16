@@ -66,12 +66,15 @@ public class JsFunctionMembers {
     void onInvoke(String... p0);
   }
 
+  public IncompatibleJsFunction incompatibleTypedefField;
   public VarargsJsFunction varargsTypedefField;
 
   public native void acceptCtorFnParamCallback(JsFunctionMembers.AcceptCtorFnParamCallbackCbFn cb);
 
   public native void acceptCtorFnReturnCallback(
       JsFunctionMembers.AcceptCtorFnReturnCallbackCbFn cb);
+
+  public native void acceptIncompatibleTypedef(IncompatibleJsFunction cb);
 
   public native void acceptNativeArrayOverlayCallback(
       JsFunctionMembers.AcceptNativeArrayOverlayCallbackCbFn cb);

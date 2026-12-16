@@ -5,6 +5,7 @@ import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 import jsinterop.base.Js;
+import jsinterop.base.JsConstructorFn;
 import jsinterop.generator.externs.j2wasm.dep.NativeClass;
 import jsinterop.generator.externs.natives.JsArray;
 
@@ -12,7 +13,12 @@ import jsinterop.generator.externs.natives.JsArray;
 public class UnionTypes {
   @JsFunction
   public interface AllUnsupportedUnionVFn {
-    void onInvoke(String... p0);
+    @JsOverlay
+    default void onInvoke(Class<? extends NativeClass> p0) {
+      onInvoke(Js.asConstructorFn(p0));
+    }
+
+    void onInvoke(JsConstructorFn<? extends NativeClass> p0);
   }
 
   @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
@@ -118,7 +124,12 @@ public class UnionTypes {
 
   @JsFunction
   public interface PartialUnsupportedUnionCbFn {
-    void onInvoke(String... p0);
+    @JsOverlay
+    default void onInvoke(Class<? extends NativeClass> p0) {
+      onInvoke(Js.asConstructorFn(p0));
+    }
+
+    void onInvoke(JsConstructorFn<? extends NativeClass> p0);
   }
 
   @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)

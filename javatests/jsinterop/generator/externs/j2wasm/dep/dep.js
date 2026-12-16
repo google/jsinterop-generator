@@ -40,6 +40,6 @@ function GenericInterface() {}
 /** @constructor */
 function DepKeptClass() {}
 
-/** @typedef {function(...string):undefined} */
-var DepVarargsCallback;
+/** @typedef {function(function(new:NativeClass)):undefined} */
+var DepIncompatibleCallback;
 

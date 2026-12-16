@@ -12,6 +12,7 @@ import jsinterop.base.JsPropertyMap;
 import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
 import jsinterop.generator.externs.j2wasm.dep.NativeClass;
 import jsinterop.generator.externs.j2wasm.dep.NativeEnum;
+import jsinterop.generator.externs.natives.JsObject;
 import org.jspecify.annotations.Nullable;
 
 @JsType(isNative = true, namespace = JsPackage.GLOBAL)
@@ -19,6 +20,44 @@ public class VarargsMethods {
   @JsFunction
   public interface JsFunctionVarargsAFn {
     boolean onInvoke(String p0);
+  }
+
+  @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
+  public interface UnionVarargsAUnionType {
+    @JsOverlay
+    static VarargsMethods.UnionVarargsAUnionType of(Object o) {
+      return Js.cast(o);
+    }
+
+    @JsOverlay
+    default double asDouble() {
+      return Js.asDouble(this);
+    }
+
+    @JsOverlay
+    default NativeClass asNativeClass() {
+      return Js.cast(this);
+    }
+
+    @JsOverlay
+    default String asString() {
+      return Js.asString(this);
+    }
+
+    @JsOverlay
+    default boolean isDouble() {
+      return (Object) this instanceof Double;
+    }
+
+    @JsOverlay
+    default boolean isNativeClass() {
+      return (Object) this instanceof NativeClass;
+    }
+
+    @JsOverlay
+    default boolean isString() {
+      return (Object) this instanceof String;
+    }
   }
 
   public native void jsFunctionVarargs(VarargsMethods.JsFunctionVarargsAFn... a);
@@ -40,6 +79,15 @@ public class VarargsMethods {
 
   public native void nativeVarargs(NativeClass... a);
 
+  public native void objectVarargs();
+
+  public native void objectVarargs(@Nullable JsObject... a);
+
+  @JsOverlay
+  public final void objectVarargs(@Nullable Object... a) {
+    objectVarargs(Js.<@Nullable JsObject[]>uncheckedCast(a));
+  }
+
   public native void optionalAndNativeVarargs(String s, double d, NativeClass... a);
 
   public native void optionalAndNativeVarargs(String s);
@@ -60,4 +108,23 @@ public class VarargsMethods {
   public native void stringVarargs(String... a);
 
   public native <V extends @Nullable Object> void typeVariableVarargs(V... a);
+
+  public native void unionVarargs();
+
+  @JsOverlay
+  public final void unionVarargs(NativeClass... a) {
+    unionVarargs(Js.<VarargsMethods.UnionVarargsAUnionType[]>uncheckedCast(a));
+  }
+
+  @JsOverlay
+  public final void unionVarargs(String... a) {
+    unionVarargs(Js.<VarargsMethods.UnionVarargsAUnionType[]>uncheckedCast(a));
+  }
+
+  public native void unionVarargs(VarargsMethods.UnionVarargsAUnionType... a);
+
+  @JsOverlay
+  public final void unionVarargs(double... a) {
+    unionVarargs(Js.<VarargsMethods.UnionVarargsAUnionType[]>uncheckedCast(a));
+  }
 }

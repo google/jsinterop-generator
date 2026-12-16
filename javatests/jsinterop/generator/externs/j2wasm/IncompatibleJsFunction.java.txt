@@ -1,0 +1,17 @@
+package jsinterop.generator.externs.j2wasm;
+
+import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
+import jsinterop.base.Js;
+import jsinterop.base.JsConstructorFn;
+import jsinterop.generator.externs.j2wasm.dep.NativeClass;
+
+@JsFunction
+public interface IncompatibleJsFunction {
+  @JsOverlay
+  default void onInvoke(Class<? extends NativeClass> p0) {
+    onInvoke(Js.asConstructorFn(p0));
+  }
+
+  void onInvoke(JsConstructorFn<? extends NativeClass> p0);
+}

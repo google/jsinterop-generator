@@ -223,10 +223,27 @@ VarargsMethods.prototype.optionalAndStringVarargs = function(s, d, a) {};
  */
 VarargsMethods.prototype.optionalAndNativeVarargs = function(s, d, a) {};
 
+// The overlays that cast a non-native varargs array to the varargs array of the
+// native method are stripped.
+/**
+ * @param {...(string|number|!NativeClass)} a
+ * @return {undefined}
+ */
+VarargsMethods.prototype.unionVarargs = function(a) {};
+
+/**
+ * @param {...Object} a
+ * @return {undefined}
+ */
+VarargsMethods.prototype.objectVarargs = function(a) {};
+
 // @JsFunction interfaces.
 
 /** @typedef {function(...string):undefined} */
 var VarargsJsFunction;
+
+/** @typedef {function(function(new:NativeClass)):undefined} */
+var IncompatibleJsFunction;
 
 /** @constructor */
 function JsFunctionMembers() {}
@@ -240,6 +257,15 @@ JsFunctionMembers.prototype.varargsTypedefField;
  */
 JsFunctionMembers.prototype.acceptVarargsTypedef = function(cb) {};
 
+/** @type {IncompatibleJsFunction} */
+JsFunctionMembers.prototype.incompatibleTypedefField;
+
+/**
+ * @param {IncompatibleJsFunction} cb
+ * @return {undefined}
+ */
+JsFunctionMembers.prototype.acceptIncompatibleTypedef = function(cb) {};
+
 /**
  * @param {function(function(new:NativeClass)):undefined} cb
  * @return {undefined}
@@ -252,7 +278,6 @@ JsFunctionMembers.prototype.acceptCtorFnParamCallback = function(cb) {};
  */
 JsFunctionMembers.prototype.acceptCtorFnReturnCallback = function(cb) {};
 
-// Unlike regular methods, all @JsFunction varargs (even native) are stripped.
 /**
  * @param {function(...!NativeClass):undefined} cb
  * @return {undefined}
@@ -289,13 +314,13 @@ JsFunctionMembers.prototype.acceptStringArrayOverlayCallback = function(cb) {};
 function UnionTypes() {}
 
 /**
- * @param {(function(...string):undefined|string)} cb
+ * @param {(function(function(new:NativeClass)):undefined|string)} cb
  * @return {undefined}
  */
 UnionTypes.prototype.partialUnsupportedUnion = function(cb) {};
 
 /**
- * @param {(function(...string):undefined|!IncompatibleClass)} v
+ * @param {(function(function(new:NativeClass)):undefined|!IncompatibleClass)} v
  * @return {undefined}
  */
 UnionTypes.prototype.allUnsupportedUnion = function(v) {};
@@ -394,10 +419,10 @@ function ClassWithMixedArrayLikeCtor(items, names) {}
 function InterfaceWithOneIncompatibleMethod() {}
 
 /**
- * @param {...string} args
+ * @param {!IncompatibleClass} c
  * @return {undefined}
  */
-InterfaceWithOneIncompatibleMethod.prototype.foo = function(args) {};
+InterfaceWithOneIncompatibleMethod.prototype.foo = function(c) {};
 
 /** @interface */
 function InterfaceWithOneCompatibleAndOneIncompatibleMethod() {}
@@ -407,11 +432,11 @@ InterfaceWithOneCompatibleAndOneIncompatibleMethod.prototype.foo =
     function() {};
 
 /**
- * @param {...string} args
+ * @param {!IncompatibleClass} c
  * @return {undefined}
  */
 InterfaceWithOneCompatibleAndOneIncompatibleMethod.prototype.bar =
-    function(args) {};
+    function(c) {};
 
 // Members referencing removed types, wildcard bounds (wildcardtypes.txt), and
 // types stripped in an upstream library.
@@ -460,24 +485,25 @@ TypeReferenceUsage.prototype.methodWithSuperCtorFnWildcard = function(s) {};
 TypeReferenceUsage.prototype.acceptDepKeptClass = function(kept) {};
 
 /**
- * @param {DepVarargsCallback} callback
+ * @param {DepIncompatibleCallback} callback
  * @return {undefined}
  */
-TypeReferenceUsage.prototype.acceptDepVarargsCallback = function(callback) {};
+TypeReferenceUsage.prototype.acceptDepIncompatibleCallback = function(
+    callback) {};
 
 // The removed constructor already accepted zero arguments, so the implicit
 // public default constructor is valid and no constructor is added.
 /**
  * @constructor
- * @param {...string} args
+ * @param {...!IncompatibleClass} args
  */
-function ClassWithStringVarargsCtor(args) {}
+function ClassWithIncompatibleVarargsCtor(args) {}
 
 // The removed constructor required an argument, so a protected no-arg
 // constructor is added.
 /**
  * @constructor
  * @param {string} name
- * @param {...string} rest
+ * @param {...!IncompatibleClass} rest
  */
-function ClassWithRequiredParamAndStringVarargsCtor(name, rest) {}
+function ClassWithRequiredParamAndIncompatibleVarargsCtor(name, rest) {}

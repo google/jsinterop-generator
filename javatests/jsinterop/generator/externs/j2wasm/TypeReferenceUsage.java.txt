@@ -5,16 +5,16 @@ import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 import jsinterop.base.Js;
 import jsinterop.base.JsConstructorFn;
+import jsinterop.generator.externs.j2wasm.dep.DepIncompatibleCallback;
 import jsinterop.generator.externs.j2wasm.dep.DepKeptClass;
-import jsinterop.generator.externs.j2wasm.dep.DepVarargsCallback;
 import jsinterop.generator.externs.j2wasm.dep.GenericInterface;
 import jsinterop.generator.externs.j2wasm.dep.NativeClass;
 
 @JsType(isNative = true, namespace = JsPackage.GLOBAL)
 public class TypeReferenceUsage {
-  public native void acceptDepKeptClass(DepKeptClass kept);
+  public native void acceptDepIncompatibleCallback(DepIncompatibleCallback callback);
 
-  public native void acceptDepVarargsCallback(DepVarargsCallback callback);
+  public native void acceptDepKeptClass(DepKeptClass kept);
 
   public native void acceptIncompatibleClass(IncompatibleClass c);
 

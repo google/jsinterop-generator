@@ -21,6 +21,7 @@ import static jsinterop.generator.model.AnnotationType.JS_FUNCTION;
 import static jsinterop.generator.model.AnnotationType.JS_OVERLAY;
 import static jsinterop.generator.model.PredefinedTypes.ARRAY_STAMPER;
 import static jsinterop.generator.model.PredefinedTypes.CLASS;
+import static jsinterop.generator.model.PredefinedTypes.JS;
 import static jsinterop.generator.model.PredefinedTypes.JS_CONSTRUCTOR_FN;
 
 import com.google.common.collect.Iterables;
@@ -35,10 +36,14 @@ import jsinterop.generator.model.ArrayTypeReference;
 import jsinterop.generator.model.Entity;
 import jsinterop.generator.model.Field;
 import jsinterop.generator.model.InstanceOfExpression;
+import jsinterop.generator.model.LiteralExpression;
 import jsinterop.generator.model.Method;
+import jsinterop.generator.model.MethodInvocation;
 import jsinterop.generator.model.ModelVisitor;
+import jsinterop.generator.model.Parameter;
 import jsinterop.generator.model.Program;
 import jsinterop.generator.model.Type;
+import jsinterop.generator.model.TypeQualifier;
 import jsinterop.generator.model.TypeReference;
 import jsinterop.generator.model.WildcardTypeReference;
 
@@ -53,8 +58,8 @@ import jsinterop.generator.model.WildcardTypeReference;
  *       arrays of native JsTypes are JavaScript arrays in J2Wasm.
  *   <li>Methods that perform {@code instanceof} checks against a native JsType. Native JS values
  *       erase to {@code externref} in Wasm and cannot be checked with {@code instanceof}.
- *   <li>Methods and constructors with a varargs parameter that is not a varargs of a native JsType.
- *   <li>{@code @JsFunction} interfaces with any varargs parameter.
+ *   <li>JsOverlay methods that cast a non-native varargs parameter to a native JsType varargs (e.g.
+ *       {@code String...} to {@code StringOrDoubleUnionType...}).
  *   <li>Declarations that refer to a removed type.
  * </ul>
  *
@@ -132,8 +137,8 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
 
     /**
      * Returns true if a supertype or a type parameter of {@code type} contains an incompatible
-     * node, or if {@code type} is a {@code @JsFunction} whose function has a varargs parameter or
-     * contains an incompatible node.
+     * node, or if {@code type} is a {@code @JsFunction} whose function contains an incompatible
+     * node.
      */
     private boolean hasIncompatibleDeclaration(Type type) {
       for (TypeReference typeReference :
@@ -147,13 +152,9 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
 
       if (type.hasAnnotation(JS_FUNCTION)) {
         for (Method method : type.getMethods()) {
-          // TODO(b/552757445): Keep @JsFunction interfaces with varargs once J2Wasm supports
-          // varargs for @JsFunction across the JavaScript boundary. Unlike native
-          // methods and constructors, this affects all @JsFunction varargs.
           if (!method.hasAnnotation(JS_OVERLAY)
-              && (method.hasVarargsParameter()
-                  || IncompatibleNodeFinder.hasIncompatibleNode(
-                      method, this::checkTypeIncompatibility))) {
+              && IncompatibleNodeFinder.hasIncompatibleNode(
+                  method, this::checkTypeIncompatibility)) {
             return true;
           }
         }
@@ -194,26 +195,10 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
 
     @Override
     public boolean enterMethod(Method method) {
-      if (hasUnsupportedVarargsParameter(method)
-          || IncompatibleNodeFinder.hasIncompatibleNode(method, incompatibleTypes::contains)) {
+      if (IncompatibleNodeFinder.hasIncompatibleNode(method, incompatibleTypes::contains)) {
         incompatibleMembers.add(method);
       }
       return false;
-    }
-
-    /**
-     * Returns true if the method has a varargs parameter that is not a varargs of a native JsType.
-     *
-     * <p>The arguments of a varargs parameter are passed in an array, and only an array of native
-     * JsTypes is a JavaScript array in J2Wasm. With any other array, a native method or a native
-     * constructor does not compile, and a JsOverlay method cannot pass the arguments to the native
-     * method it delegates to.
-     */
-    private static boolean hasUnsupportedVarargsParameter(Method method) {
-      // TODO(b/279187053): Keep these methods once J2Wasm converts the arguments of a non-native
-      // varargs parameter at the boundary with JavaScript.
-      return method.hasVarargsParameter()
-          && !isNativeJsTypeOrArray(Iterables.getLast(method.getParameters()).getType());
     }
   }
 
@@ -317,8 +302,8 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
 
   /**
    * Looks for references to J2Wasm-incompatible types ({@code JsConstructorFn}, {@code Class},
-   * {@code ArrayStamper}, non-native Java arrays, or removed types) or {@code instanceof} checks
-   * against native JsTypes.
+   * {@code ArrayStamper}, non-native Java arrays, or removed types), {@code instanceof} checks
+   * against native JsTypes, or unchecked casts of an array to a non-native varargs parameter.
    *
    * <p>The {@code isIncompatibleType} predicate is evaluated on referenced type declarations:
    * during type collection it triggers recursive incompatibility checks, and during member
@@ -328,6 +313,8 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
    */
   private static final class IncompatibleNodeFinder extends AbstractVisitor {
     private final Predicate<Type> isIncompatibleType;
+    // The name of the varargs parameter of the visited method, if it is a non-native varargs.
+    private String nonNativeVarargsName;
     private boolean hasIncompatibleNode;
 
     static boolean hasIncompatibleNode(Field field, Predicate<Type> isIncompatibleType) {
@@ -381,7 +368,32 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
     }
 
     @Override
+    public boolean enterMethodInvocation(MethodInvocation invocation) {
+      if (hasIncompatibleNode || nonNativeVarargsName == null) {
+        return !hasIncompatibleNode;
+      }
+      // A non-native varargs (e.g. `String...`) is not a JavaScript array in J2Wasm. It is copied
+      // into one when passed as is to a native method, but it cannot be cast to the native varargs
+      // of the method a JsOverlay delegates to, e.g. `Js.<FooUnionType[]>uncheckedCast(varargs)`.
+      hasIncompatibleNode =
+          invocation.getInvocationTarget() instanceof TypeQualifier target
+              && target.getType().isReferenceTo(JS)
+              && invocation.getMethodName().equals("uncheckedCast")
+              && invocation.getArguments().size() == 1
+              && invocation.getArguments().get(0) instanceof LiteralExpression argument
+              && nonNativeVarargsName.equals(argument.getLiteral());
+      return !hasIncompatibleNode;
+    }
+
+    @Override
     public boolean enterMethod(Method method) {
+      if (method.hasVarargsParameter()) {
+        Parameter varargsParameter = Iterables.getLast(method.getParameters());
+        if (!isNativeJsTypeOrArray(varargsParameter.getType())) {
+          nonNativeVarargsName = varargsParameter.getName();
+        }
+      }
+
       // typeParameters is not @Visitable on Method.
       for (TypeReference typeParameter : method.getTypeParameters()) {
         if (hasIncompatibleNode) {
@@ -390,6 +402,11 @@ public class J2wasmIncompatibleCleaner implements ModelVisitor {
         typeParameter.accept(this);
       }
       return !hasIncompatibleNode;
+    }
+
+    @Override
+    public void exitMethod(Method method) {
+      nonNativeVarargsName = null;
     }
 
     private boolean isIncompatible(TypeReference typeReference) {

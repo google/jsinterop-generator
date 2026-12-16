@@ -4,4 +4,6 @@ import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 
 @JsType(isNative = true, namespace = JsPackage.GLOBAL)
-public class ClassWithStringVarargsCtor {}
+public class ClassWithIncompatibleVarargsCtor {
+  public ClassWithIncompatibleVarargsCtor(IncompatibleClass... args) {}
+}
